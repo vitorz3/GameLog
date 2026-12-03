@@ -555,6 +555,8 @@ if (byId('feature-open')) {
   let position = 0;
   const panel = document.querySelector('.feature-panel');
   const pages = document.querySelector('.feature-pages');
+  const copy = panel.querySelector('.feature-copy');
+  let copyAnimation;
   const artwork = [byId('feature-image')];
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -590,12 +592,17 @@ if (byId('feature-open')) {
     for (const [index, button] of Array.from(pages.children).entries()) {
       button.setAttribute('aria-current', String(index === position));
     }
-    artwork.forEach((image, index) => image.classList.toggle('active-art', index === position));
-    if (offset && !reducedMotion.matches) {
-      byId('feature-title').animate([
-        { opacity: 0, transform: 'translateX(' + (offset > 0 ? 14 : -14) + 'px)' },
-        { opacity: 1, transform: 'translateX(0)' }
-      ], { duration: 450, easing: 'ease-out' });
+    if (offset) {
+      const direction = Math.sign(offset);
+      panel.style.setProperty('--art-offset', direction * 14 + 'px');
+      artwork.forEach((image, index) => image.classList.toggle('active-art', index === position));
+      copyAnimation?.cancel();
+      if (!reducedMotion.matches) {
+        copyAnimation = copy.animate([
+          { opacity: 0, transform: 'translateX(' + direction * 20 + 'px)' },
+          { opacity: 1, transform: 'translateX(0)' }
+        ], { duration: 580, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+      }
     }
     byId('feature-title').textContent = game.title;
     byId('feature-genre').textContent = 'Em destaque · ' + game.genre;

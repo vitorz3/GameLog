@@ -303,8 +303,11 @@ option { background: #202125; color: var(--paper); }
   dialog[open] { animation: reveal .2s ease-out; }
   dialog[open]::backdrop { animation: shade .2s; }
   .diary-item { animation: reveal .2s ease-out; }
-  .feature-panel img { transition: opacity .72s ease-in-out, transform 4.7s ease-out; }
-  .feature-panel img.active-art { transform: scale(1.035); }
+  .feature-panel img {
+    transform: scale(1.1) translateX(var(--art-offset, 14px));
+    transition: opacity .65s ease-in-out, transform .8s cubic-bezier(.22, 1, .36, 1);
+  }
+  .feature-panel img.active-art { transform: scale(1.06); }
   .toast { transition: opacity .18s, translate .18s; translate: 0 10px; }
   .toast--visible { translate: 0; }
   button:not(.game-card-button):active { transform: scale(.96); }
