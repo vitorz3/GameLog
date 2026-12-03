@@ -1,26 +1,40 @@
-# Fontes das imagens
+# Artes do GameLog
 
-As imagens promocionais foram salvas em `assets/images/` para uso local e offline neste projeto acadêmico. Elas pertencem aos respectivos criadores e editoras.
+Capas via IGDB e panoramas via Steam. As artes promocionais pertencem aos respectivos artistas e editoras. Os arquivos ficam no projeto para uso acadêmico local.
 
-| Jogo | Página oficial usada como fonte |
-| --- | --- |
-| Hollow Knight | [Steam](https://store.steampowered.com/app/367520/) |
-| Stardew Valley | [Steam](https://store.steampowered.com/app/413150/) |
-| Celeste | [Steam](https://store.steampowered.com/app/504230/) |
-| Hades | [Steam](https://store.steampowered.com/app/1145360/) |
-| The Witcher 3 | [Steam](https://store.steampowered.com/app/292030/) |
-| Minecraft | [Minecraft](https://www.minecraft.net/en-us/about-minecraft) |
-| Portal 2 | [Steam](https://store.steampowered.com/app/620/) |
-| Ori and the Will of the Wisps | [Steam](https://store.steampowered.com/app/1057090/) |
-| Red Dead Redemption 2 | [Steam](https://store.steampowered.com/app/1174180/) |
-| Outer Wilds | [Steam](https://store.steampowered.com/app/753640/) |
-| Cuphead | [Steam](https://store.steampowered.com/app/268910/) |
-| Undertale | [Steam](https://store.steampowered.com/app/391540/) |
-| The Legend of Zelda: Breath of the Wild | [Nintendo](https://www.nintendo.com/en-gb/Games/Nintendo-Switch-games/The-Legend-of-Zelda-Breath-of-the-Wild-1173609.html) |
-| Disco Elysium | [Steam](https://store.steampowered.com/app/632470/) |
-| League of Legends | [Riot Games](https://www.leagueoflegends.com/en-us/) |
-| VALORANT | [VALORANT Media](https://playvalorant.com/en-us/media/) |
-| Elden Ring | [Steam](https://store.steampowered.com/app/1245620/) |
-| Terraria | [Steam](https://store.steampowered.com/app/105600/) |
-| Baldur’s Gate 3 | [Steam](https://store.steampowered.com/app/1086940/) |
-| Cyberpunk 2077 | [Steam](https://store.steampowered.com/app/1091500/) |
+- [baldurs-gate-3-wide.jpg](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1086940/library_hero.jpg)
+- [baldurs-gate-3.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co670h.jpg)
+- [celeste-wide.jpg](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/504230/library_hero.jpg)
+- [celeste.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/cob9dh.jpg)
+- [cuphead-wide.jpg](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/268910/library_hero.jpg)
+- [cuphead.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co62ao.jpg)
+- [cyberpunk-2077-wide.jpg](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1091500/library_hero.jpg)
+- [cyberpunk-2077.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/coaih8.jpg)
+- [disco-elysium-wide.jpg](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/632470/library_hero.jpg)
+- [disco-elysium.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co1sfj.jpg)
+- [elden-ring-wide.jpg](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1245620/library_hero.jpg)
+- [elden-ring.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co4jni.jpg)
+- [hades-wide.jpg](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1145360/library_hero.jpg)
+- [hades.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/cob9kr.jpg)
+- [hollow-knight-wide.jpg](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/367520/library_hero.jpg)
+- [hollow-knight.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/cobfzp.jpg)
+- [league-of-legends.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/coc99o.jpg)
+- [minecraft.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co8fu6.jpg)
+- [ori-and-the-will-of-the-wisps-wide.jpg](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1057090/library_hero.jpg)
+- [ori-and-the-will-of-the-wisps.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/cocjl7.jpg)
+- [outer-wilds-wide.jpg](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/753640/library_hero.jpg)
+- [outer-wilds.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co65ac.jpg)
+- [portal-2-wide.jpg](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/620/library_hero.jpg)
+- [portal-2.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co1rs4.jpg)
+- [red-dead-redemption-2-wide.jpg](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1174180/library_hero.jpg)
+- [red-dead-redemption-2.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co1q1f.jpg)
+- [stardew-valley-wide.jpg](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/413150/library_hero.jpg)
+- [stardew-valley.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/coa93h.jpg)
+- [terraria-wide.jpg](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/105600/library_hero.jpg)
+- [terraria.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/coaamg.jpg)
+- [the-legend-of-zelda-breath-of-the-wild.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/co3p2d.jpg)
+- [the-witcher-3-wide.jpg](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/292030/library_hero.jpg)
+- [the-witcher-3.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/coaarl.jpg)
+- [undertale-wide.jpg](https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/391540/library_hero.jpg)
+- [undertale.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/cob1t2.jpg)
+- [valorant.jpg](https://images.igdb.com/igdb/image/upload/t_cover_big_2x/cod8u8.jpg)

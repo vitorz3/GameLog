@@ -63,11 +63,7 @@ function node(tag, className, content) {
 
 // monta a capa do jogo nos cards e na janela de detalhes.
 function coverFor(game, compact = false) {
-  let coverClass = `cover cover--photo cover--${game.art}`;
-  if (compact) coverClass += ' cover--compact';
-  const cover = node('div', coverClass);
-  cover.style.setProperty('--cover-base', game.colors[0]);
-  cover.style.setProperty('--cover-accent', game.colors[1]);
+  const cover = node('div', compact ? 'cover cover--compact' : 'cover');
   cover.setAttribute('aria-hidden', 'true');
   const image = node('img', 'cover-image');
   image.src = game.image;
@@ -79,10 +75,6 @@ function coverFor(game, compact = false) {
     cover.append(node('strong', 'cover-title', game.title));
   });
   cover.append(image);
-  const number = games.indexOf(game) + 1;
-  const code = number < 10 ? `0${number}` : String(number);
-  cover.append(node('span', 'cover-code', `GL / ${code}`));
-  cover.append(node('span', 'cover-shape'));
   return cover;
 }
 
@@ -96,14 +88,21 @@ function renderCatalog() {
   if (!byId('catalog-grid')) return;
   const query = normalizeSearch(byId('game-search').value.trim());
   const genre = byId('genre-filter').value;
+  const collection = byId('collection-filter').value;
   const filtered = [];
 
   for (const game of games) {
     const titleMatches = normalizeSearch(game.title).includes(query);
     const genreMatches = genre === '' || game.genre === genre;
+    if (collection === 'saved' && !entries[game.id]) continue;
+    if (collection === 'new' && entries[game.id]) continue;
     if (titleMatches && genreMatches) filtered.push(game);
   }
 
+  const sort = byId('sort').value;
+  if (sort === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
+  if (sort === 'rating') filtered.sort((a, b) => (entries[b.id]?.rating || 0) - (entries[a.id]?.rating || 0));
+  byId('random-game').disabled = filtered.length === 0;
   const grid = byId('catalog-grid');
   grid.replaceChildren();
 
@@ -117,16 +116,13 @@ function renderCatalog() {
     card.append(coverFor(game));
 
     const info = node('div', 'game-card-info');
-    const top = node('div', 'game-card-top');
-    top.append(node('span', 'game-genre', game.genre));
-    top.append(node('span', 'game-arrow', '↗'));
-    info.append(top, node('h3', 'game-card-title', game.title));
     const entry = entries[game.id];
-    info.append(node('p', 'game-card-meta', game.platforms));
+    info.append(node('h3', 'game-card-title', game.title));
+    info.append(node('span', 'game-genre', game.genre));
     if (entry) {
       const statusClass = entry.status || 'none';
       const statusText = entry.status ? statusLabels[entry.status] : 'No diário';
-      info.append(node('span', `mini-status mini-status--${statusClass}`, statusText));
+      info.append(node('span', `mini-status mini-status--${statusClass}`, statusText + (entry.rating ? ' · ★ ' + entry.rating.toLocaleString('pt-BR') : '')));
     }
     card.append(info, button);
     grid.append(card);
@@ -182,7 +178,7 @@ function renderDiary() {
     const review = node('p', reviewClass, reviewText);
     body.append(review);
     const actions = node('div', 'diary-item-actions');
-    const edit = node('button', 'edit-button', 'Editar registro ↗');
+    const edit = node('button', 'edit-button', 'Editar registro');
     edit.type = 'button';
     edit.dataset.openGame = game.id;
     edit.dataset.openSource = 'diary';
@@ -298,7 +294,11 @@ function openGame(id, source) {
   if (!game) return;
   selectedGameId = id;
   focusOrigin = { id, source };
-  byId('dialog-cover-slot').replaceChildren(coverFor(game));
+  const artwork = coverFor(game);
+  dialog.classList.toggle('panoramic', Boolean(game.panorama));
+  if (game.panorama) artwork.querySelector('img').src = game.panorama;
+  byId('dialog-cover-slot').replaceChildren(artwork);
+  dialog.scrollTop = 0;
   byId('dialog-title').textContent = game.title;
   byId('dialog-meta').textContent = `${game.genre}  ·  ${game.platforms}`;
   byId('dialog-description').textContent = game.description;
@@ -424,6 +424,7 @@ if (byId('catalog-search-form')) {
   byId('clear-search').addEventListener('click', () => {
     byId('game-search').value = '';
     byId('genre-filter').value = '';
+    byId('collection-filter').value = '';
     renderCatalog();
     byId('game-search').focus();
   });
@@ -450,7 +451,8 @@ dialog.addEventListener('close', () => {
     const id = focusOrigin.id;
     const source = focusOrigin.source;
     let replacement = document.querySelector(`[data-open-game="${id}"][data-open-source="${source}"]`);
-    if (!replacement) replacement = document.querySelector(`[data-open-game="${id}"]`);
+    if (source === 'random') replacement = byId('random-game');
+    if (!replacement) replacement = document.querySelector(`#catalog-grid [data-open-game="${id}"]`);
     if (!replacement) replacement = document.querySelector('a[href*="catalogo"]');
     if (replacement) replacement.focus();
     focusOrigin = null;
@@ -480,3 +482,28 @@ confirmDialog.addEventListener('close', () => {
   if (target) target.focus();
   pendingDeleteId = null;
 });
+
+// Os destaques mudam apenas quando o leitor usa as setas.
+if (byId('feature-open')) {
+  const featured = ['red-dead-redemption-2', 'hades', 'elden-ring'];
+  let position = 0;
+  function showFeature(offset) {
+    position = (position + offset + featured.length) % featured.length;
+    const game = findGame(featured[position]);
+    byId('feature-image').src = './assets/images/' + game.id + '-wide.jpg';
+    byId('feature-title').textContent = game.title;
+    byId('feature-genre').textContent = 'Em destaque · ' + game.genre;
+    byId('feature-open').dataset.openGame = game.id;
+    byId('feature-open').setAttribute('aria-label', 'Ver jogo: ' + game.title);
+  }
+  byId('previous').addEventListener('click', () => showFeature(-1));
+  byId('next').addEventListener('click', () => showFeature(1));
+  showFeature(0);
+  byId('collection-filter').addEventListener('change', renderCatalog);
+  byId('sort').addEventListener('change', renderCatalog);
+  byId('random-game').addEventListener('click', () => {
+    const cards = byId('catalog-grid').querySelectorAll('button');
+    const card = cards[Math.floor(Math.random() * cards.length)];
+    if (card) openGame(card.dataset.openGame, 'random');
+  });
+}
