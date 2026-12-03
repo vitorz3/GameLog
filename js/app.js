@@ -562,21 +562,13 @@ if (byId('feature-open')) {
 
   function scheduleRotation() {
     clearTimeout(timer);
-    const paused = reducedMotion.matches || document.hidden || dialog.open || panel.querySelector(':focus-visible');
-    panel.querySelector('.feature-copy').setAttribute('aria-live', paused ? 'polite' : 'off');
-    if (paused) return;
-    if (window.matchMedia('(hover: hover)').matches && byId('feature-open').matches(':hover')) return;
+    if (document.hidden || dialog.open) return;
     timer = setTimeout(() => {
-      if (!dialog.open) showFeature(1);
+      if (!document.hidden && !dialog.open) showFeature(1);
     }, 4000);
   }
 
-  reducedMotion.addEventListener('change', scheduleRotation);
   document.addEventListener('visibilitychange', scheduleRotation);
-  panel.addEventListener('focusin', scheduleRotation);
-  panel.addEventListener('focusout', () => queueMicrotask(scheduleRotation));
-  byId('feature-open').addEventListener('pointerenter', scheduleRotation);
-  byId('feature-open').addEventListener('pointerleave', scheduleRotation);
   dialog.addEventListener('close', scheduleRotation);
   featured.forEach((id, index) => {
     if (index > 0) {
