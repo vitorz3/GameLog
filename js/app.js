@@ -1,5 +1,5 @@
 import { games, statusLabels } from './catalog.js';
-import { loadEntries, saveEntries } from './storage.js';
+import { listEntries, createEntry, updateEntry, deleteEntry } from './api.js';
 
 // busca um elemento da pagina pelo id.
 function byId(id) {
@@ -15,7 +15,36 @@ function findGame(id) {
 }
 
 // carrega os registros uma vez e guarda o jogo aberto no momento.
-const entries = loadEntries();
+let entries = {};
+let busy = false;
+
+async function loadDiary() {
+  const panel = byId('connection');
+  const retry = byId('retry');
+  byId('content').hidden = true;
+  panel.hidden = false;
+  retry.hidden = true;
+  byId('connection-message').textContent = 'Carregando diário…';
+  try {
+    const records = await listEntries();
+    entries = Object.fromEntries(records.map(entry => [entry.gameId, entry]));
+    renderAll();
+    panel.hidden = true;
+    byId('content').hidden = false;
+  } catch (error) {
+    byId('connection-message').textContent = error.message;
+    retry.hidden = false;
+  }
+}
+
+function setBusy(value) {
+  busy = value;
+  for (const control of document.querySelectorAll('dialog button, dialog input, dialog select, dialog textarea')) {
+    control.disabled = value;
+  }
+  byId('pending').textContent = value ? 'Salvando…' : '';
+  byId('delete-progress').textContent = value ? 'Excluindo…' : '';
+}
 const dialog = byId('game-dialog');
 const confirmDialog = byId('confirm-dialog');
 const form = byId('entry-form');
@@ -140,7 +169,7 @@ function renderDiary() {
     row.append(coverFor(game, true));
     const body = node('div', 'diary-item-body');
     const details = node('div', 'diary-item-details');
-    details.append(node('span', 'diary-item-genre', game.genre), node('h3', 'diary-item-title', game.title));
+    details.append(node('span', 'diary-item-genre', game.genre), node('h2', 'diary-item-title', game.title));
     const facts = node('div', 'diary-item-facts');
     const statusClass = entry.status || 'none';
     const statusText = entry.status ? statusLabels[entry.status] : 'Sem status';
@@ -290,21 +319,29 @@ function requestDelete(id) {
   if (!entries[id]) return;
   pendingDeleteId = id;
   byId('confirm-game-title').textContent = findGame(id).title;
+  byId('delete-error').textContent = '';
   confirmDialog.showModal();
   byId('confirm-cancel').focus();
 }
 
 // apaga o registro, salva a mudanca e atualiza a tela.
-function confirmDelete() {
-  if (!pendingDeleteId) return;
-  delete entries[pendingDeleteId];
-  const persisted = saveEntries(entries);
+async function confirmDelete() {
+  if (!pendingDeleteId || busy) return;
+  const id = pendingDeleteId;
+  setBusy(true);
+  try {
+    await deleteEntry(id);
+  } catch (error) {
+    byId('delete-error').textContent = error.message;
+    return;
+  } finally {
+    setBusy(false);
+  }
+  delete entries[id];
   renderAll();
-  const detailWasOpen = dialog.open;
   confirmDialog.close();
-  if (detailWasOpen) dialog.close();
-  else if (byId('diary-filter')) byId('diary-filter').focus();
-  showToast(persisted ? 'Registro excluído do seu diário.' : 'Registro excluído nesta sessão, mas o navegador não permitiu salvar a alteração.');
+  if (dialog.open) dialog.close();
+  showToast('Registro excluído do diário.');
 }
 
 // aceita nota inteira ou decimal com virgula ou ponto.
@@ -316,9 +353,9 @@ function parseRating(text) {
 }
 
 // valida o formulario e salva um registro para o jogo aberto.
-function saveCurrentEntry(event) {
+async function saveCurrentEntry(event) {
   event.preventDefault();
-  if (!selectedGameId) return;
+  if (!selectedGameId || busy) return;
   hideError();
   const status = byId('entry-status').value;
   const ratingValue = byId('entry-rating').value.trim();
@@ -331,16 +368,25 @@ function saveCurrentEntry(event) {
   }
   if (review.length > 800) return showError('A resenha deve ter no máximo 800 caracteres.');
   if (!status && rating === null && !review) {
-    if (entries[selectedGameId]) requestDelete(selectedGameId);
-    else showError('Escolha um status, uma nota ou escreva uma resenha antes de salvar.');
-    return;
+    return showError('Escolha um status, uma nota ou escreva uma resenha antes de salvar.');
   }
 
-  entries[selectedGameId] = { status, rating, review };
-  const persisted = saveEntries(entries);
+  const gameId = selectedGameId;
+  const data = { status, rating, review };
+  setBusy(true);
+  try {
+    entries[gameId] = entries[gameId]
+      ? await updateEntry(gameId, data)
+      : await createEntry({ gameId, ...data });
+  } catch (error) {
+    showError(error.message);
+    return;
+  } finally {
+    setBusy(false);
+  }
   renderAll();
   dialog.close();
-  showToast(persisted ? 'Registro salvo no seu diário.' : 'Registro atualizado nesta sessão, mas o navegador não permitiu salvar.');
+  showToast('Registro salvo no diário.');
 }
 
 // preenche a lista de generos usando os jogos do catalogo.
@@ -359,7 +405,16 @@ function populateGenres() {
 
 // prepara a pagina assim que o modulo termina de carregar.
 if (byId('genre-filter')) populateGenres();
-renderAll();
+byId('retry').addEventListener('click', loadDiary);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) loadDiary();
+});
+for (const modal of [dialog, confirmDialog]) {
+  modal.addEventListener('cancel', event => {
+    if (busy) event.preventDefault();
+  });
+}
+loadDiary();
 
 // liga a busca e o filtro do catalogo aos campos da pagina.
 if (byId('catalog-search-form')) {
@@ -387,7 +442,7 @@ document.addEventListener('click', (event) => {
 // fecha a janela de detalhes e devolve o foco ao botao usado antes.
 byId('dialog-close').addEventListener('click', () => dialog.close());
 dialog.addEventListener('click', (event) => {
-  if (event.target === dialog) dialog.close();
+  if (!busy && event.target === dialog) dialog.close();
 });
 dialog.addEventListener('close', () => {
   selectedGameId = null;

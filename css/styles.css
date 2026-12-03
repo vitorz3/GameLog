@@ -350,3 +350,7 @@ textarea { min-height: 112px; resize: vertical; padding: 11px 13px; line-height:
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.connection { padding-block: 3rem; }
+button:disabled { cursor: wait; opacity: .7; }
+.diary-review { overflow-wrap: anywhere; }
