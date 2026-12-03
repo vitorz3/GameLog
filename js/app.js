@@ -555,33 +555,23 @@ if (byId('feature-open')) {
   let position = 0;
   const panel = document.querySelector('.feature-panel');
   const pages = document.querySelector('.feature-pages');
-  const toggle = byId('rotation');
+  const artwork = [byId('feature-image')];
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let playing = !reducedMotion.matches;
+
   let timer;
 
   function scheduleRotation() {
     clearTimeout(timer);
-    const label = playing ? 'Pausar destaques' : 'Reproduzir destaques';
-    toggle.textContent = playing ? 'Ⅱ' : '▶';
-    toggle.title = label;
-    toggle.setAttribute('aria-label', label);
-    panel.querySelector('.feature-copy').setAttribute('aria-live', playing ? 'off' : 'polite');
-    if (!playing || document.hidden || dialog.open || panel.querySelector('button:focus-visible:not(#rotation)')) return;
+    const paused = reducedMotion.matches || document.hidden || dialog.open || panel.querySelector(':focus-visible');
+    panel.querySelector('.feature-copy').setAttribute('aria-live', paused ? 'polite' : 'off');
+    if (paused) return;
     if (window.matchMedia('(hover: hover)').matches && byId('feature-open').matches(':hover')) return;
     timer = setTimeout(() => {
       if (!dialog.open) showFeature(1);
-    }, 7000);
+    }, 4000);
   }
 
-  toggle.addEventListener('click', () => {
-    playing = !playing;
-    scheduleRotation();
-  });
-  reducedMotion.addEventListener('change', () => {
-    playing = !reducedMotion.matches;
-    scheduleRotation();
-  });
+  reducedMotion.addEventListener('change', scheduleRotation);
   document.addEventListener('visibilitychange', scheduleRotation);
   panel.addEventListener('focusin', scheduleRotation);
   panel.addEventListener('focusout', () => queueMicrotask(scheduleRotation));
@@ -589,24 +579,32 @@ if (byId('feature-open')) {
   byId('feature-open').addEventListener('pointerleave', scheduleRotation);
   dialog.addEventListener('close', scheduleRotation);
   featured.forEach((id, index) => {
+    if (index > 0) {
+      const image = new Image();
+      image.alt = '';
+      image.src = findGame(id).panorama;
+      artwork.push(image);
+      panel.prepend(image);
+    }
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-label', 'Mostrar ' + findGame(id).title);
     button.addEventListener('click', () => showFeature(index - position));
     pages.append(button);
   });
-  panel.addEventListener('animationend', event => {
-    if (event.animationName === 'artwork') panel.classList.remove('is-changing');
-  });
-
   function showFeature(offset) {
     position = (position + offset + featured.length) % featured.length;
     const game = findGame(featured[position]);
     for (const [index, button] of Array.from(pages.children).entries()) {
       button.setAttribute('aria-current', String(index === position));
     }
-    if (offset) panel.classList.add('is-changing');
-    byId('feature-image').src = './assets/images/' + game.id + '-wide.jpg';
+    artwork.forEach((image, index) => image.classList.toggle('active-art', index === position));
+    if (offset && !reducedMotion.matches) {
+      byId('feature-title').animate([
+        { opacity: 0, transform: 'translateX(' + (offset > 0 ? 14 : -14) + 'px)' },
+        { opacity: 1, transform: 'translateX(0)' }
+      ], { duration: 450, easing: 'ease-out' });
+    }
     byId('feature-title').textContent = game.title;
     byId('feature-genre').textContent = 'Em destaque · ' + game.genre;
     byId('feature-open').dataset.openGame = game.id;
