@@ -37,10 +37,7 @@ a { color: inherit; text-decoration: none; }
 }
 .header-inner { min-height: 68px; justify-content: space-between; }
 .brand { font-size: 25px; letter-spacing: -1.5px; font-weight: 800; gap: 9px; }
-.brand-mark { display: flex; gap: 3px; transform: skew(-16deg); margin: 0 3px; }
-.brand-mark span { width: 6px; height: 22px; background: var(--accent); }
-.brand-mark span:last-child { display: none; }
-.brand-mark span:nth-child(2) { height: 16px; }
+.brand-mark { width: 1.55em; height: 1.55em; }
 nav { gap: 28px; }
 nav a { padding: 20px 0 17px; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; gap: 7px; }
 nav a:hover, .text-button, .edit-button { color: var(--accent); }
@@ -128,7 +125,6 @@ textarea { resize: vertical; }
 }
 @media (max-width: 540px) {
   .brand { font-size: 19px; gap: 5px; }
-  .brand-mark span { width: 4px; height: 17px; }
   nav { gap: 12px; font-size: 14px; }
   .feature { margin-top: 14px; }
   .feature-panel img { height: 76%; object-position: 67% center; }
@@ -218,6 +214,7 @@ option { background: #202125; color: var(--paper); }
 .game-card:focus-within .cover::after { box-shadow: inset 0 0 0 2px var(--accent); }
 .game-card-button:focus-visible { outline-offset: 4px; }
 .feature-controls { gap: 6px; }
+#rotation { font: bold 16px Arial, sans-serif; color: var(--accent); }
 .feature-pages { display: flex; margin-right: 6px; padding-inline: 6px; border-radius: 24px; background: #101114ce; }
 .feature-pages button { width: 28px; height: 36px; border: 0; background: transparent; }
 .feature-pages button::before {
@@ -258,6 +255,7 @@ option { background: #202125; color: var(--paper); }
   .feature-pages button { width: 32px; }
   .feature-copy { padding-top: 58px; }
   .feature-controls { position: static; }
+  #rotation { position: absolute; top: 12px; left: 14px; width: 36px; height: 36px; }
   #previous, #next { position: absolute; bottom: 18px; }
   #previous { right: 64px; }
   #next { right: 14px; }

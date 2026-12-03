@@ -550,12 +550,44 @@ for (let score = 1; score <= 5; score++) {
 stars.addEventListener('pointerleave', syncStars);
 ratingInput.addEventListener('input', syncStars);
 
-// Os destaques mudam apenas quando o leitor usa as setas.
 if (byId('feature-open')) {
   const featured = ['red-dead-redemption-2', 'hades', 'elden-ring'];
   let position = 0;
   const panel = document.querySelector('.feature-panel');
   const pages = document.querySelector('.feature-pages');
+  const toggle = byId('rotation');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let playing = !reducedMotion.matches;
+  let timer;
+
+  function scheduleRotation() {
+    clearTimeout(timer);
+    const label = playing ? 'Pausar destaques' : 'Reproduzir destaques';
+    toggle.textContent = playing ? 'Ⅱ' : '▶';
+    toggle.title = label;
+    toggle.setAttribute('aria-label', label);
+    panel.querySelector('.feature-copy').setAttribute('aria-live', playing ? 'off' : 'polite');
+    if (!playing || document.hidden || dialog.open || panel.querySelector('button:focus-visible:not(#rotation)')) return;
+    if (window.matchMedia('(hover: hover)').matches && byId('feature-open').matches(':hover')) return;
+    timer = setTimeout(() => {
+      if (!dialog.open) showFeature(1);
+    }, 7000);
+  }
+
+  toggle.addEventListener('click', () => {
+    playing = !playing;
+    scheduleRotation();
+  });
+  reducedMotion.addEventListener('change', () => {
+    playing = !reducedMotion.matches;
+    scheduleRotation();
+  });
+  document.addEventListener('visibilitychange', scheduleRotation);
+  panel.addEventListener('focusin', scheduleRotation);
+  panel.addEventListener('focusout', () => queueMicrotask(scheduleRotation));
+  byId('feature-open').addEventListener('pointerenter', scheduleRotation);
+  byId('feature-open').addEventListener('pointerleave', scheduleRotation);
+  dialog.addEventListener('close', scheduleRotation);
   featured.forEach((id, index) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -579,6 +611,7 @@ if (byId('feature-open')) {
     byId('feature-genre').textContent = 'Em destaque · ' + game.genre;
     byId('feature-open').dataset.openGame = game.id;
     byId('feature-open').setAttribute('aria-label', 'Ver jogo: ' + game.title);
+    scheduleRotation();
   }
   byId('previous').addEventListener('click', () => showFeature(-1));
   byId('next').addEventListener('click', () => showFeature(1));
