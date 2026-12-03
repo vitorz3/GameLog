@@ -13,7 +13,7 @@
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
-    <header class="site-header">
+    <header class="site-header" id="topo" tabindex="-1">
       <div class="shell header-inner">
         <a class="brand" href="./index.html#inicio" aria-label="GameLog, voltar ao início">
           <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
@@ -58,7 +58,23 @@
       </div>
     </main>
 
-
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div class="footer-identity">
+          <a class="brand" href="./index.html" aria-label="GameLog, página inicial">
+            <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+            GameLog
+          </a>
+          <small>© 2026 GameLog · Desenvolvimento Web · IFSC Câmpus Lages</small>
+        </div>
+        <nav aria-label="Rodapé">
+          <a href="./index.html#catalogo">Catálogo</a>
+          <a href="./diario.html">Meu Diário</a>
+          <a href="https://github.com/vitorz3/GameLog/tree/AV3">GitHub <span aria-hidden="true">↗</span></a>
+        </nav>
+        <a class="back-top" href="#topo" aria-label="Voltar ao topo" title="Voltar ao topo">↑</a>
+      </div>
+    </footer>
 
     <dialog id="game-dialog" class="game-dialog" aria-labelledby="dialog-title">
       <div class="dialog-layout">
