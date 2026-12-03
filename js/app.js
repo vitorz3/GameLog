@@ -597,12 +597,16 @@ if (byId('feature-open')) {
       panel.style.setProperty('--art-offset', direction * 14 + 'px');
       artwork.forEach((image, index) => image.classList.toggle('active-art', index === position));
       copyAnimation?.cancel();
-      if (!reducedMotion.matches) {
-        copyAnimation = copy.animate([
-          { opacity: 0, transform: 'translateX(' + direction * 20 + 'px)' },
+      const copyFrames = reducedMotion.matches
+        ? [{ opacity: .48 }, { opacity: 1 }]
+        : [
+          { opacity: .28, transform: 'translateX(' + direction * 20 + 'px)' },
           { opacity: 1, transform: 'translateX(0)' }
-        ], { duration: 580, easing: 'cubic-bezier(.22, 1, .36, 1)' });
-      }
+        ];
+      copyAnimation = copy.animate(copyFrames, {
+        duration: 700,
+        easing: 'cubic-bezier(.22, 1, .36, 1)'
+      });
     }
     byId('feature-title').textContent = game.title;
     byId('feature-genre').textContent = 'Em destaque · ' + game.genre;

@@ -50,7 +50,7 @@ nav a[aria-current] { color: white; border-color: var(--accent); }
 .feature-copy { min-height: 310px; padding: 36px 4%; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
 #feature-genre { font-size: 14px; font-weight: 600; color: #ffcf9d; }
 #feature-title { font-size: clamp(36px,5vw,66px); line-height: .99; letter-spacing: -.045em; max-width: 13ch; margin: 14px 0 26px; text-wrap: balance; }
-.feature-panel img { opacity: 0; }
+.feature-panel img { opacity: 0; transition: opacity .85s ease-in-out; }
 .feature-panel img.active-art { opacity: 1; }
 .feature-controls {
   position: absolute;
@@ -305,7 +305,7 @@ option { background: #202125; color: var(--paper); }
   .diary-item { animation: reveal .2s ease-out; }
   .feature-panel img {
     transform: scale(1.1) translateX(var(--art-offset, 14px));
-    transition: opacity .65s ease-in-out, transform .8s cubic-bezier(.22, 1, .36, 1);
+    transition: opacity .85s ease-in-out, transform .85s cubic-bezier(.22, 1, .36, 1);
   }
   .feature-panel img.active-art { transform: scale(1.06); }
   .toast { transition: opacity .18s, translate .18s; translate: 0 10px; }
