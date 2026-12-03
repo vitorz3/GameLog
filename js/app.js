@@ -113,7 +113,10 @@ function renderCatalog() {
     button.dataset.openGame = game.id;
     button.dataset.openSource = 'catalog';
     button.setAttribute('aria-label', `Abrir detalhes de ${game.title}`);
-    card.append(coverFor(game));
+    const cover = coverFor(game);
+    const action = entries[game.id] ? 'Editar registro' : 'Ver ficha';
+    cover.append(node('span', 'cover-action', action + ' →'));
+    card.append(cover);
 
     const info = node('div', 'game-card-info');
     const entry = entries[game.id];
@@ -306,6 +309,7 @@ function openGame(id, source) {
   byId('entry-status').value = entry.status;
   byId('entry-rating').value = entry.rating === null ? '' : entry.rating.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
   byId('entry-rating').removeAttribute('aria-invalid');
+  syncStars();
   byId('entry-review').value = entry.review;
   byId('delete-entry').hidden = !entries[id];
   hideError();
@@ -430,7 +434,36 @@ if (byId('catalog-search-form')) {
   });
 }
 const diaryFilter = byId('diary-filter');
-if (diaryFilter) diaryFilter.addEventListener('change', renderDiary);
+if (diaryFilter) {
+  const shortcuts = [];
+  for (const status of Object.keys(statusLabels)) {
+    const total = byId('stat-' + status);
+    const card = total.closest('.stat-card');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'status-filter';
+    button.value = status;
+    button.append(...card.childNodes);
+    card.append(button);
+    shortcuts.push(button);
+    button.addEventListener('click', () => {
+      diaryFilter.value = diaryFilter.value === status ? '' : status;
+      diaryFilter.dispatchEvent(new Event('change'));
+    });
+  }
+
+  function syncFilters() {
+    for (const button of shortcuts) {
+      button.setAttribute('aria-pressed', String(button.value === diaryFilter.value));
+    }
+  }
+
+  diaryFilter.addEventListener('change', () => {
+    syncFilters();
+    renderDiary();
+  });
+  syncFilters();
+}
 
 // identifica qual card ou botao de exclusao recebeu o clique.
 document.addEventListener('click', (event) => {
@@ -483,13 +516,64 @@ confirmDialog.addEventListener('close', () => {
   pendingDeleteId = null;
 });
 
+// As estrelas são atalhos. O campo de texto também aceita notas decimais.
+const ratingInput = byId('entry-rating');
+const stars = node('div', 'rating-stars');
+stars.setAttribute('role', 'group');
+stars.setAttribute('aria-label', 'Avaliar com estrelas');
+ratingInput.after(stars);
+
+function paintStars(value) {
+  for (const button of stars.children) {
+    const filled = Number(button.value) <= value;
+    button.classList.toggle('filled', filled);
+    button.textContent = filled ? '★' : '☆';
+  }
+}
+
+function syncStars() {
+  paintStars(parseRating(ratingInput.value.trim()));
+}
+
+for (let score = 1; score <= 5; score++) {
+  const button = node('button', '', '☆');
+  button.type = 'button';
+  button.value = String(score);
+  button.setAttribute('aria-label', 'Dar nota ' + score + ' de 5');
+  button.addEventListener('pointerenter', () => paintStars(score));
+  button.addEventListener('click', () => {
+    ratingInput.value = String(score);
+    ratingInput.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  stars.append(button);
+}
+stars.addEventListener('pointerleave', syncStars);
+ratingInput.addEventListener('input', syncStars);
+
 // Os destaques mudam apenas quando o leitor usa as setas.
 if (byId('feature-open')) {
   const featured = ['red-dead-redemption-2', 'hades', 'elden-ring'];
   let position = 0;
+  const panel = document.querySelector('.feature-panel');
+  const pages = document.querySelector('.feature-pages');
+  featured.forEach((id, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Mostrar ' + findGame(id).title);
+    button.addEventListener('click', () => showFeature(index - position));
+    pages.append(button);
+  });
+  panel.addEventListener('animationend', event => {
+    if (event.animationName === 'artwork') panel.classList.remove('is-changing');
+  });
+
   function showFeature(offset) {
     position = (position + offset + featured.length) % featured.length;
     const game = findGame(featured[position]);
+    for (const [index, button] of Array.from(pages.children).entries()) {
+      button.setAttribute('aria-current', String(index === position));
+    }
+    if (offset) panel.classList.add('is-changing');
     byId('feature-image').src = './assets/images/' + game.id + '-wide.jpg';
     byId('feature-title').textContent = game.title;
     byId('feature-genre').textContent = 'Em destaque · ' + game.genre;
