@@ -3,20 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#0B1020" />
+    <meta name="theme-color" content="#101112" />
     <meta name="description" content="Meu Diário GameLog: sua coleção pessoal de jogos, notas e resenhas." />
     <title>GameLog</title>
-    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg?v=2" />
     <link rel="stylesheet" href="./css/styles.css" />
     <script type="module" src="./js/app.js"></script>
   </head>
   <body>
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
-    <header class="site-header">
+    <header class="site-header" id="topo" tabindex="-1">
       <div class="shell header-inner">
         <a class="brand" href="./index.html#inicio" aria-label="GameLog, voltar ao início">
-          <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+          <img class="brand-mark" src="./assets/favicon.svg?v=2" alt="" width="38" height="38" />
           <span>Game<span class="brand-accent">Log</span></span>
         </a>
         <nav aria-label="Navegação principal">
@@ -34,25 +34,16 @@
       <div id="content" hidden>
       <section class="diary-section diary-page" aria-labelledby="diary-title">
         <div class="shell">
-          <a class="back-link" href="./index.html#catalogo"><span aria-hidden="true">←</span> Voltar ao catálogo</a>
-          <div class="section-heading diary-heading">
-            <div>
-              <p class="section-kicker">SEU ARQUIVO PESSOAL / GAMELOG</p>
-              <h1 id="diary-title">Meu Diário<span class="title-dot">.</span></h1>
-              <p>Uma coleção pessoal de mundos visitados e histórias vividas.</p>
-            </div>
-            <span class="section-aside">SEUS JOGOS E RESENHAS</span>
-          </div>
-
+          <h1 id="diary-title">Meu Diário</h1>
           <div class="stats-grid" aria-label="Estatísticas do diário">
-            <article class="stat-card"><span class="stat-label">Quero jogar</span><strong id="stat-want">0</strong><span class="stat-mark stat-mark-violet" aria-hidden="true">◈</span></article>
-            <article class="stat-card"><span class="stat-label">Jogando</span><strong id="stat-playing">0</strong><span class="stat-mark stat-mark-cyan" aria-hidden="true">◉</span></article>
-            <article class="stat-card"><span class="stat-label">Finalizados</span><strong id="stat-finished">0</strong><span class="stat-mark stat-mark-peach" aria-hidden="true">✓</span></article>
+            <article class="stat-card"><span class="stat-label">Quero jogar</span><strong id="stat-want">0</strong></article>
+            <article class="stat-card"><span class="stat-label">Jogando</span><strong id="stat-playing">0</strong></article>
+            <article class="stat-card"><span class="stat-label">Finalizados</span><strong id="stat-finished">0</strong></article>
             <article class="stat-card stat-card-average"><span class="stat-label">Média das notas</span><strong id="stat-average">—</strong><span id="average-caption" class="stat-caption">Nenhuma nota ainda</span></article>
           </div>
 
           <div class="diary-toolbar">
-            <div><h2>Sua coleção <span id="diary-heading-count">(0)</span></h2><p>Registros e impressões em um só lugar.</p></div>
+            <div><h2>Sua coleção <span id="diary-heading-count">(0)</span></h2></div>
             <div class="field diary-filter-field"><label for="diary-filter">Filtrar por status</label><select id="diary-filter"><option value="">Todos os registros</option><option value="want">Quero jogar</option><option value="playing">Jogando</option><option value="finished">Finalizado</option><option value="none">Sem status</option></select></div>
           </div>
           <div id="diary-list" class="diary-list"></div>
@@ -60,21 +51,37 @@
             <span class="empty-icon" aria-hidden="true">◇</span>
             <h3 id="diary-empty-title">Seu diário está esperando</h3>
             <p id="diary-empty-description">Escolha um jogo no catálogo para registrar seu primeiro capítulo.</p>
-            <a id="diary-empty-link" class="text-button" href="./index.html#catalogo">Explorar jogos <span aria-hidden="true">↗</span></a>
+            <a id="diary-empty-link" class="text-button" href="./index.html#catalogo">Explorar jogos </a>
           </div>
         </div>
       </section>
       </div>
     </main>
 
-    <footer class="site-footer"><div class="shell footer-inner"><span class="brand footer-brand">Game<span class="brand-accent">Log</span></span><p>Um diário para suas aventuras digitais.</p><span>FEITO PARA QUEM JOGA</span></div></footer>
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div class="footer-identity">
+          <a class="brand" href="./index.html" aria-label="GameLog, página inicial">
+            <img class="brand-mark" src="./assets/favicon.svg?v=2" alt="" width="38" height="38" />
+            GameLog
+          </a>
+          <small>© 2026 GameLog · Desenvolvimento Web · IFSC Câmpus Lages</small>
+        </div>
+        <nav aria-label="Rodapé">
+          <a href="./index.html#catalogo">Catálogo</a>
+          <a href="./diario.html">Meu Diário</a>
+          <a href="https://github.com/vitorz3/GameLog/tree/AV3">GitHub <span aria-hidden="true">↗</span></a>
+        </nav>
+        <a class="back-top" href="#topo" aria-label="Voltar ao topo" title="Voltar ao topo">↑</a>
+      </div>
+    </footer>
 
     <dialog id="game-dialog" class="game-dialog" aria-labelledby="dialog-title">
       <div class="dialog-layout">
         <div id="dialog-cover-slot" class="dialog-cover-slot"></div>
         <div class="dialog-content">
           <button id="dialog-close" class="dialog-close" type="button" aria-label="Fechar detalhes">×</button>
-          <p class="section-kicker">FICHA DO JOGO / GAMELOG</p>
+          <p class="section-kicker">Ficha do jogo</p>
           <h2 id="dialog-title"></h2>
           <p id="dialog-meta" class="dialog-meta"></p>
           <p id="dialog-description" class="dialog-description"></p>
@@ -95,7 +102,7 @@
       </div>
     </dialog>
     <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description">
-      <p class="section-kicker">MEU DIÁRIO / EXCLUSÃO</p>
+      <p class="section-kicker">Meu Diário</p>
       <h2 id="confirm-title">Excluir registro?</h2>
       <p id="confirm-description">O registro de <strong id="confirm-game-title"></strong> será removido do diário.</p>
       <span id="delete-progress" role="status"></span>

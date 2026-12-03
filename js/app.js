@@ -63,11 +63,7 @@ function node(tag, className, content) {
 
 // monta a capa do jogo nos cards e na janela de detalhes.
 function coverFor(game, compact = false) {
-  let coverClass = `cover cover--photo cover--${game.art}`;
-  if (compact) coverClass += ' cover--compact';
-  const cover = node('div', coverClass);
-  cover.style.setProperty('--cover-base', game.colors[0]);
-  cover.style.setProperty('--cover-accent', game.colors[1]);
+  const cover = node('div', compact ? 'cover cover--compact' : 'cover');
   cover.setAttribute('aria-hidden', 'true');
   const image = node('img', 'cover-image');
   image.src = game.image;
@@ -79,10 +75,6 @@ function coverFor(game, compact = false) {
     cover.append(node('strong', 'cover-title', game.title));
   });
   cover.append(image);
-  const number = games.indexOf(game) + 1;
-  const code = number < 10 ? `0${number}` : String(number);
-  cover.append(node('span', 'cover-code', `GL / ${code}`));
-  cover.append(node('span', 'cover-shape'));
   return cover;
 }
 
@@ -96,14 +88,21 @@ function renderCatalog() {
   if (!byId('catalog-grid')) return;
   const query = normalizeSearch(byId('game-search').value.trim());
   const genre = byId('genre-filter').value;
+  const collection = byId('collection-filter').value;
   const filtered = [];
 
   for (const game of games) {
     const titleMatches = normalizeSearch(game.title).includes(query);
     const genreMatches = genre === '' || game.genre === genre;
+    if (collection === 'saved' && !entries[game.id]) continue;
+    if (collection === 'new' && entries[game.id]) continue;
     if (titleMatches && genreMatches) filtered.push(game);
   }
 
+  const sort = byId('sort').value;
+  if (sort === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
+  if (sort === 'rating') filtered.sort((a, b) => (entries[b.id]?.rating || 0) - (entries[a.id]?.rating || 0));
+  byId('random-game').disabled = filtered.length === 0;
   const grid = byId('catalog-grid');
   grid.replaceChildren();
 
@@ -114,19 +113,19 @@ function renderCatalog() {
     button.dataset.openGame = game.id;
     button.dataset.openSource = 'catalog';
     button.setAttribute('aria-label', `Abrir detalhes de ${game.title}`);
-    card.append(coverFor(game));
+    const cover = coverFor(game);
+    const action = entries[game.id] ? 'Editar registro' : 'Ver ficha';
+    cover.append(node('span', 'cover-action', action + ' →'));
+    card.append(cover);
 
     const info = node('div', 'game-card-info');
-    const top = node('div', 'game-card-top');
-    top.append(node('span', 'game-genre', game.genre));
-    top.append(node('span', 'game-arrow', '↗'));
-    info.append(top, node('h3', 'game-card-title', game.title));
     const entry = entries[game.id];
-    info.append(node('p', 'game-card-meta', game.platforms));
+    info.append(node('h3', 'game-card-title', game.title));
+    info.append(node('span', 'game-genre', game.genre));
     if (entry) {
       const statusClass = entry.status || 'none';
       const statusText = entry.status ? statusLabels[entry.status] : 'No diário';
-      info.append(node('span', `mini-status mini-status--${statusClass}`, statusText));
+      info.append(node('span', `mini-status mini-status--${statusClass}`, statusText + (entry.rating ? ' · ★ ' + entry.rating.toLocaleString('pt-BR') : '')));
     }
     card.append(info, button);
     grid.append(card);
@@ -182,7 +181,7 @@ function renderDiary() {
     const review = node('p', reviewClass, reviewText);
     body.append(review);
     const actions = node('div', 'diary-item-actions');
-    const edit = node('button', 'edit-button', 'Editar registro ↗');
+    const edit = node('button', 'edit-button', 'Editar registro');
     edit.type = 'button';
     edit.dataset.openGame = game.id;
     edit.dataset.openSource = 'diary';
@@ -298,7 +297,11 @@ function openGame(id, source) {
   if (!game) return;
   selectedGameId = id;
   focusOrigin = { id, source };
-  byId('dialog-cover-slot').replaceChildren(coverFor(game));
+  const artwork = coverFor(game);
+  dialog.classList.toggle('panoramic', Boolean(game.panorama));
+  if (game.panorama) artwork.querySelector('img').src = game.panorama;
+  byId('dialog-cover-slot').replaceChildren(artwork);
+  dialog.scrollTop = 0;
   byId('dialog-title').textContent = game.title;
   byId('dialog-meta').textContent = `${game.genre}  ·  ${game.platforms}`;
   byId('dialog-description').textContent = game.description;
@@ -306,6 +309,7 @@ function openGame(id, source) {
   byId('entry-status').value = entry.status;
   byId('entry-rating').value = entry.rating === null ? '' : entry.rating.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
   byId('entry-rating').removeAttribute('aria-invalid');
+  syncStars();
   byId('entry-review').value = entry.review;
   byId('delete-entry').hidden = !entries[id];
   hideError();
@@ -424,12 +428,42 @@ if (byId('catalog-search-form')) {
   byId('clear-search').addEventListener('click', () => {
     byId('game-search').value = '';
     byId('genre-filter').value = '';
+    byId('collection-filter').value = '';
     renderCatalog();
     byId('game-search').focus();
   });
 }
 const diaryFilter = byId('diary-filter');
-if (diaryFilter) diaryFilter.addEventListener('change', renderDiary);
+if (diaryFilter) {
+  const shortcuts = [];
+  for (const status of Object.keys(statusLabels)) {
+    const total = byId('stat-' + status);
+    const card = total.closest('.stat-card');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'status-filter';
+    button.value = status;
+    button.append(...card.childNodes);
+    card.append(button);
+    shortcuts.push(button);
+    button.addEventListener('click', () => {
+      diaryFilter.value = diaryFilter.value === status ? '' : status;
+      diaryFilter.dispatchEvent(new Event('change'));
+    });
+  }
+
+  function syncFilters() {
+    for (const button of shortcuts) {
+      button.setAttribute('aria-pressed', String(button.value === diaryFilter.value));
+    }
+  }
+
+  diaryFilter.addEventListener('change', () => {
+    syncFilters();
+    renderDiary();
+  });
+  syncFilters();
+}
 
 // identifica qual card ou botao de exclusao recebeu o clique.
 document.addEventListener('click', (event) => {
@@ -450,7 +484,8 @@ dialog.addEventListener('close', () => {
     const id = focusOrigin.id;
     const source = focusOrigin.source;
     let replacement = document.querySelector(`[data-open-game="${id}"][data-open-source="${source}"]`);
-    if (!replacement) replacement = document.querySelector(`[data-open-game="${id}"]`);
+    if (source === 'random') replacement = byId('random-game');
+    if (!replacement) replacement = document.querySelector(`#catalog-grid [data-open-game="${id}"]`);
     if (!replacement) replacement = document.querySelector('a[href*="catalogo"]');
     if (replacement) replacement.focus();
     focusOrigin = null;
@@ -480,3 +515,113 @@ confirmDialog.addEventListener('close', () => {
   if (target) target.focus();
   pendingDeleteId = null;
 });
+
+// As estrelas são atalhos. O campo de texto também aceita notas decimais.
+const ratingInput = byId('entry-rating');
+const stars = node('div', 'rating-stars');
+stars.setAttribute('role', 'group');
+stars.setAttribute('aria-label', 'Avaliar com estrelas');
+ratingInput.after(stars);
+
+function paintStars(value) {
+  for (const button of stars.children) {
+    const filled = Number(button.value) <= value;
+    button.classList.toggle('filled', filled);
+    button.textContent = filled ? '★' : '☆';
+  }
+}
+
+function syncStars() {
+  paintStars(parseRating(ratingInput.value.trim()));
+}
+
+for (let score = 1; score <= 5; score++) {
+  const button = node('button', '', '☆');
+  button.type = 'button';
+  button.value = String(score);
+  button.setAttribute('aria-label', 'Dar nota ' + score + ' de 5');
+  button.addEventListener('pointerenter', () => paintStars(score));
+  button.addEventListener('click', () => {
+    ratingInput.value = String(score);
+    ratingInput.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  stars.append(button);
+}
+stars.addEventListener('pointerleave', syncStars);
+ratingInput.addEventListener('input', syncStars);
+
+if (byId('feature-open')) {
+  const featured = ['red-dead-redemption-2', 'hades', 'elden-ring'];
+  let position = 0;
+  const panel = document.querySelector('.feature-panel');
+  const pages = document.querySelector('.feature-pages');
+  const copy = panel.querySelector('.feature-copy');
+  let copyAnimation;
+  const artwork = [byId('feature-image')];
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  let timer;
+
+  function scheduleRotation() {
+    clearTimeout(timer);
+    if (document.hidden || dialog.open) return;
+    timer = setTimeout(() => {
+      if (!document.hidden && !dialog.open) showFeature(1);
+    }, 4000);
+  }
+
+  document.addEventListener('visibilitychange', scheduleRotation);
+  dialog.addEventListener('close', scheduleRotation);
+  featured.forEach((id, index) => {
+    if (index > 0) {
+      const image = new Image();
+      image.alt = '';
+      image.src = findGame(id).panorama;
+      artwork.push(image);
+      panel.prepend(image);
+    }
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Mostrar ' + findGame(id).title);
+    button.addEventListener('click', () => showFeature(index - position));
+    pages.append(button);
+  });
+  function showFeature(offset) {
+    position = (position + offset + featured.length) % featured.length;
+    const game = findGame(featured[position]);
+    for (const [index, button] of Array.from(pages.children).entries()) {
+      button.setAttribute('aria-current', String(index === position));
+    }
+    if (offset) {
+      const direction = Math.sign(offset);
+      panel.style.setProperty('--art-offset', direction * 14 + 'px');
+      artwork.forEach((image, index) => image.classList.toggle('active-art', index === position));
+      copyAnimation?.cancel();
+      const copyFrames = reducedMotion.matches
+        ? [{ opacity: .48 }, { opacity: 1 }]
+        : [
+          { opacity: .28, transform: 'translateX(' + direction * 20 + 'px)' },
+          { opacity: 1, transform: 'translateX(0)' }
+        ];
+      copyAnimation = copy.animate(copyFrames, {
+        duration: 700,
+        easing: 'cubic-bezier(.22, 1, .36, 1)'
+      });
+    }
+    byId('feature-title').textContent = game.title;
+    byId('feature-genre').textContent = 'Em destaque · ' + game.genre;
+    byId('feature-open').dataset.openGame = game.id;
+    byId('feature-open').setAttribute('aria-label', 'Ver jogo: ' + game.title);
+    scheduleRotation();
+  }
+  byId('previous').addEventListener('click', () => showFeature(-1));
+  byId('next').addEventListener('click', () => showFeature(1));
+  showFeature(0);
+  byId('collection-filter').addEventListener('change', renderCatalog);
+  byId('sort').addEventListener('change', renderCatalog);
+  byId('random-game').addEventListener('click', () => {
+    const cards = byId('catalog-grid').querySelectorAll('button');
+    const card = cards[Math.floor(Math.random() * cards.length)];
+    if (card) openGame(card.dataset.openGame, 'random');
+  });
+}

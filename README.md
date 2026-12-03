@@ -17,7 +17,8 @@ Cada instalação tem um diário compartilhado por todos os navegadores que aces
 
 ## Funcionalidades
 
-- Consultar 20 jogos, buscar por título, filtrar por gênero e abrir a ficha.
+- Consultar 20 jogos, navegar pelos destaques e abrir as fichas com artes locais.
+- Buscar por título, filtrar por gênero e presença no diário, ordenar por título ou nota e sortear um jogo entre os resultados.
 - Registrar um jogo como Quero jogar, Jogando ou Finalizado, atribuir nota e escrever resenha.
 - Consultar, editar, filtrar e excluir registros em Meu Diário, com confirmação de exclusão.
 - Acompanhar totais por status e média das notas. Jogos sem nota ficam fora da média.

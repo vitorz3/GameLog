@@ -1,9 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="GameLog">
-  <rect width="64" height="64" rx="16" fill="#0B1020"/>
-  <rect x="9" y="12" width="46" height="40" rx="13" fill="#9B7CFF"/>
-  <rect x="18" y="21" width="9" height="9" rx="2" fill="#0B1020"/>
-  <rect x="31" y="21" width="9" height="9" rx="2" fill="#0B1020" opacity=".55"/>
-  <rect x="18" y="34" width="9" height="9" rx="2" fill="#0B1020" opacity=".55"/>
-  <rect x="31" y="34" width="9" height="9" rx="2" fill="#0B1020"/>
-  <circle cx="48" cy="18" r="5" fill="#4DD8E8"/>
+  <path fill="#ffae69" d="M10 5h44a4 4 0 0 1 4 4v48a2 2 0 0 1-3 1.8L32 47 9 58.8A2 2 0 0 1 6 57V9a4 4 0 0 1 4-4Z"/>
+  <path fill="#141517" d="M23 16h18c5 0 8 3 9 8l2 11c1 6-5 9-9 5l-5-5H26l-5 5c-4 4-10 1-9-5l2-11c1-5 4-8 9-8Z"/>
+  <path stroke="#ffae69" stroke-width="3.6" stroke-linecap="round" d="M23 22v9m-4.5-4.5h9"/>
+  <g fill="#ffae69"><circle cx="38" cy="29" r="2.4"/><circle cx="44" cy="24" r="2.4"/></g>
 </svg>
