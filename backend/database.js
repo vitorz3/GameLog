@@ -1,7 +1,9 @@
 import { DatabaseSync } from 'node:sqlite';
 
+// abre o sqlite no arquivo indicado ou em memoria durante os testes
 export function openDiary(filename) {
   const db = new DatabaseSync(filename);
+  // cria a tabela se necessario e garante um registro por jogo
   db.exec(`CREATE TABLE IF NOT EXISTS registros (
     game_id TEXT PRIMARY KEY,
     status TEXT NOT NULL CHECK (status IN ('', 'want', 'playing', 'finished')),
@@ -10,12 +12,14 @@ export function openDiary(filename) {
     CHECK (status <> '' OR rating IS NOT NULL OR trim(review) <> '')
   ) STRICT`);
 
+  // prepara as consultas e usa parametros para passar os valores
   const list = db.prepare('SELECT game_id AS gameId, status, rating, review FROM registros ORDER BY game_id');
   const insert = db.prepare(`INSERT INTO registros (game_id, status, rating, review)
     VALUES (?, ?, ?, ?) ON CONFLICT(game_id) DO NOTHING`);
   const update = db.prepare('UPDATE registros SET status = ?, rating = ?, review = ? WHERE game_id = ?');
   const remove = db.prepare('DELETE FROM registros WHERE game_id = ?');
 
+  // devolve as operacoes usadas pelas rotas; nas escritas, informa quantas linhas mudaram
   return {
     list: () => list.all(),
     create: entry => insert.run(entry.gameId, entry.status, entry.rating, entry.review).changes,

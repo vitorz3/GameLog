@@ -1,3 +1,4 @@
+/* define a paleta e a tipografia usadas nas duas paginas */
 :root {
   color-scheme: dark;
   --paper: #f7f5ef;
@@ -26,9 +27,11 @@ button:hover, .text-button:hover { border-color: var(--accent); }
 button:disabled { opacity: .6; cursor: wait; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 3px solid #ffbf7b; outline-offset: 3px; }
+/* limita a largura do conteudo e oferece um atalho de foco */
 .shell { width: min(1200px, 92%); margin: auto; }
 .skip-link { position: absolute; top: -100px; background: black; padding: 12px; z-index: 5; }
 .skip-link:focus { top: 0; }
+/* organiza a marca, o menu e os controles em linha */
 .site-header { border-bottom: 1px solid #292a2d; }
 .header-inner, nav, .brand, nav a, .results-line, .diary-toolbar, .form-actions, .confirm-actions, .diary-item-actions, .feature-controls {
   display: flex;
@@ -43,6 +46,7 @@ nav a { padding: 20px 0 17px; font-weight: 600; color: var(--muted); border-bott
 nav a:hover, .text-button, .edit-button { color: var(--accent); }
 nav a[aria-current] { color: white; border-color: var(--accent); }
 .nav-count { font-size: 13px; padding: 1px 7px; background: #333538; border-radius: 6px; }
+/* empilha a arte e o sombreado atras do texto do destaque */
 .feature { margin-top: 24px; }
 .feature-panel { position: relative; isolation: isolate; overflow: hidden; border-radius: 12px; background: #18191a; }
 .feature-panel img, .feature-panel::after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
@@ -50,8 +54,10 @@ nav a[aria-current] { color: white; border-color: var(--accent); }
 .feature-copy { min-height: 310px; padding: 36px 4%; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; }
 #feature-genre { font-size: 14px; font-weight: 600; color: #ffcf9d; }
 #feature-title { font-size: clamp(36px,5vw,66px); line-height: .99; letter-spacing: -.045em; max-width: 13ch; margin: 14px 0 26px; text-wrap: balance; }
+/* alterna a visibilidade das artes do carrossel */
 .feature-panel img { opacity: 0; transition: opacity .85s ease-in-out; }
 .feature-panel img.active-art { opacity: 1; }
+/* agrupa setas e indicadores do destaque em um unico controle */
 .feature-controls {
   position: absolute;
   bottom: 24px;
@@ -85,6 +91,7 @@ nav a[aria-current] { color: white; border-color: var(--accent); }
 .feature-controls > button:hover { background: #ffffff15; color: var(--accent); }
 .save-button, .feature-action { background: var(--accent); color: #22160b; border-color: transparent; padding-inline: 22px; }
 .save-button:hover, .feature-action:hover { background: #ffca97; }
+/* organiza os filtros e os campos do formulario em grade */
 .catalog-section, .diary-section, .connection { padding-block: 32px 64px; }
 #catalog-title, #diary-title { font-size: 34px; letter-spacing: -.04em; margin-bottom: 14px; }
 .catalog-controls, .form-row, .stats-grid, .catalog-grid { display: grid; gap: 16px; }
@@ -99,6 +106,7 @@ input::placeholder, textarea::placeholder { color: #b6b7ba; }
 .results-line, .game-genre, .dialog-description, .form-intro, .diary-review, .empty-state p { color: var(--muted); font-size: 15px; }
 #random-game { background: transparent; border: 0; padding-right: 0; }
 #random-game:hover { text-decoration: underline; }
+/* distribui os jogos em colunas e faz o botao cobrir todo o card */
 .catalog-grid { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 28px 20px; }
 .game-card { position: relative; }
 .game-card-button { position: absolute; inset: 0; width: 100%; background: transparent; border: 0; }
@@ -106,26 +114,31 @@ input::placeholder, textarea::placeholder { color: #b6b7ba; }
 .cover-image { width: 100%; height: 100%; object-fit: cover; display: block; }
 .game-card-title { font-size: 18px; line-height: 1.25; margin: 12px 0 2px; letter-spacing: -.02em; }
 .game-card:is(:hover,:focus-within) .game-card-title { color: var(--accent); }
+/* anima a capa quando o usuario permite movimento */
 @media (prefers-reduced-motion: no-preference) {
   .cover-image { transition: transform .22s; }
   .game-card:is(:hover,:focus-within) img { transform: scale(1.035); }
 }
+/* estiliza os indicadores de status, nota e totais */
 .mini-status, .status-pill, .rating-pill { display: inline-block; font-size: 14px; color: var(--accent); }
 .mini-status { display: block; }
 .stats-grid { grid-template-columns: repeat(4,1fr); border-block: 1px solid var(--line); padding-block: 20px; margin-bottom: 30px; }
 .stat-card strong { display: block; font-size: 30px; }
 .stat-label { color: var(--muted); }
+/* organiza cada registro com capa, texto e acoes */
 .diary-item { display: flex; align-items: center; gap: 20px; padding: 20px 0; border-top: 1px solid var(--line); }
 .cover--compact { flex: 0 0 96px; }
 .diary-item-body { flex: 1; min-width: 0; }
 .diary-item-genre, .dialog-meta, .section-kicker { font-size: 14px; color: var(--muted); }
 .rating-pill { margin-left: 14px; }
 .diary-review { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0 14px; }
+/* reserva espaco para as mensagens de listas vazias */
 .empty-state { text-align: center; padding: 40px 0; }
 .empty-state p { margin: 8px 0 22px; }
 .empty-icon { display: none; }
 dialog { width: min(850px,94%); max-height: 92dvh; padding: 0; border: 1px solid #555; background: #1a1b1e; border-radius: 12px; }
 dialog::backdrop { background: #000b; }
+/* separa a arte e o formulario na ficha de jogo */
 .dialog-layout { display: grid; grid-template-columns: 35% 1fr; }
 .dialog-cover-slot { padding: 26px 0 26px 24px; }
 .dialog-content, .confirm-dialog { padding: 26px; position: relative; }
@@ -136,16 +149,20 @@ dialog::backdrop { background: #000b; }
 .form-row { grid-template-columns: 1fr 1fr; margin-top: 10px; }
 textarea { resize: vertical; }
 .character-count { text-align: right; }
+/* alinha as acoes dos formularios e destaca as mensagens de erro */
 .form-actions, .confirm-actions { justify-content: flex-end; flex-wrap: wrap; margin-top: 15px; }
 .form-error, .delete-button, .remove-button { color: #ffaaa3; }
 .confirm-dialog { position: fixed; width: min(440px,94%); }
 .confirm-delete-button { background: #aa3028; color: white; }
+/* posiciona o aviso curto de sucesso acima da pagina */
 .toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #f7f5ef; color: #151515; padding: 12px 18px; border-radius: 8px; opacity: 0; pointer-events: none; }
 .toast--visible { opacity: 1; }
+/* reduz as colunas da grade e dos filtros conforme a largura */
 @media (max-width: 980px) {
   .catalog-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
   .catalog-controls { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
+/* adapta os dialogos e os totais para telas menores */
 @media (max-width: 760px) {
   .catalog-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px 14px; }
   .dialog-layout { display: block; }
@@ -154,6 +171,7 @@ textarea { resize: vertical; }
   .stats-grid { grid-template-columns: 1fr 1fr; }
   .feature-panel img { object-position: 62% center; }
 }
+/* ajusta o catalogo e os formularios no celular */
 @media (max-width: 540px) {
   .brand { font-size: 19px; gap: 5px; }
   nav { gap: 12px; font-size: 14px; }
@@ -176,6 +194,7 @@ textarea { resize: vertical; }
   .form-actions button { width: 100%; }
 }
 
+/* usa arte horizontal no topo das fichas com panorama */
 .game-dialog.panoramic { width: min(680px,94%); }
 .panoramic .dialog-layout { display: block; }
 .panoramic .dialog-cover-slot { display: block; padding: 0; }
@@ -185,7 +204,7 @@ textarea { resize: vertical; }
   .game-dialog:not(.panoramic) .dialog-cover-slot { display: block; padding: 16px 20px 0; width: 138px; }
 }
 
-/* Controles e menus acompanham o tema escuro do catálogo. */
+/* controles e menus acompanham o tema escuro do catalogo. */
 input, textarea, select {
   background-color: #202125;
   border-color: #626367;
@@ -195,6 +214,7 @@ input, textarea, select {
 :is(input, textarea, select):focus { border-color: var(--accent); }
 select { cursor: pointer; }
 option { background: #202125; color: var(--paper); }
+/* personaliza o seletor em navegadores que aceitam esse recurso */
 @supports (appearance: base-select) {
   select, ::picker(select) { appearance: base-select; }
   select { display: flex; align-items: center; justify-content: space-between; min-height: 46px; }
@@ -224,6 +244,7 @@ option { background: #202125; color: var(--paper); }
   option::checkmark { order: 1; margin-left: auto; color: var(--accent); }
   option:is(:hover,:focus-visible) { background: #393a40; color: white; }
 }
+/* destaca o card e revela a acao quando ele recebe foco */
 .game-card .cover { position: relative; box-shadow: 0 5px 14px #0004; }
 .game-card .cover::after {
   content: "";
@@ -244,6 +265,7 @@ option { background: #202125; color: var(--paper); }
 .game-card:focus-within .cover-action { opacity: 1; }
 .game-card:focus-within .cover::after { box-shadow: inset 0 0 0 2px var(--accent); }
 .game-card-button:focus-visible { outline-offset: 4px; }
+/* destaca o indicador que corresponde ao jogo atual */
 .feature-pages { display: flex; }
 .feature-pages button { width: 27px; }
 .feature-pages button::before {
@@ -257,6 +279,7 @@ option { background: #202125; color: var(--paper); }
 }
 .feature-pages button[aria-current="true"]::before { width: 22px; background: var(--accent); }
 .feature-pages button:hover::before { background: white; }
+/* mostra o preenchimento das estrelas da nota */
 .rating-stars { display: flex; margin: 3px 0; }
 .rating-stars button {
   color: #c0c0c4;
@@ -273,12 +296,14 @@ option { background: #202125; color: var(--paper); }
 .diary-item { border-radius: 8px; padding-inline: 10px; }
 .diary-item:focus-within { background: #1c1d20; }
 .mini-status { margin-top: 4px; font-weight: 600; }
+/* aplica os efeitos de mouse apenas em telas que oferecem hover */
 @media (hover: hover) {
   .game-card:hover .cover-action { opacity: 1; }
   .game-card:hover .cover::after { box-shadow: inset 0 0 0 2px var(--accent); }
   .game-card:hover .cover { box-shadow: 0 12px 26px #0009; }
   .diary-item:hover { background: #1c1d20; }
 }
+/* compacta os controles e os filtros do catalogo no celular */
 @media (max-width: 540px) {
   .feature-controls > button { width: 36px; }
   .feature-pages button { width: 24px; }
@@ -287,12 +312,14 @@ option { background: #202125; color: var(--paper); }
   .diary-item { padding-inline: 0; }
   .catalog-controls select { font-size: 14px; }
 }
+/* define o aparecimento das janelas, registros e avisos */
 @keyframes reveal {
   from { opacity: 0; transform: translateY(7px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes shade { from { opacity: 0; } }
 
+/* ativa as transicoes mais elaboradas quando o usuario permite movimento */
 @media (prefers-reduced-motion: no-preference) {
   .game-card .cover, .cover-action, .diary-item, button, input, select, textarea {
     transition: transform .2s ease, opacity .2s, box-shadow .2s, background-color .2s, border-color .2s;
@@ -318,6 +345,7 @@ option { background: #202125; color: var(--paper); }
   }
 }
 
+/* mostra o status selecionado nos atalhos das estatisticas */
 .status-filter, .stat-card-average {
   width: 100%;
   height: 100%;
@@ -334,7 +362,8 @@ option { background: #202125; color: var(--paper); }
   .status-filter, .stat-card-average { padding: 10px; }
 }
 
-/* Rodapé */
+/* rodape */
+/* mantem o rodape no fim da janela mesmo com pouco conteudo */
 body { min-height: 100dvh; display: flex; flex-direction: column; }
 main { flex: 1; }
 .site-footer { background: #0d0e10; border-top: 1px solid #303135; }
@@ -359,6 +388,7 @@ main { flex: 1; }
   font-size: 22px;
 }
 .back-top:hover, .back-top:focus-visible { color: var(--accent); border-color: currentColor; }
+/* reorganiza links e identificacao do rodape em telas estreitas */
 @media (max-width: 780px) {
   .footer-inner { grid-template-columns: 1fr auto; gap: 8px 12px; padding-block: 22px; }
   .footer-identity { display: contents; }
