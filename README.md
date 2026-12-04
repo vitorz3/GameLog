@@ -1,63 +1,66 @@
-# GameLog — diário de jogos
+# GameLog
 
-Quem joga vários títulos pode perder o controle do que quer começar, do que está jogando e do que já terminou. O GameLog reúne esse histórico, as notas e as resenhas em um diário pessoal.
+O GameLog é um diário pessoal de jogos. Explore o catálogo, organize o que você quer jogar, acompanhe seu progresso e guarde notas e resenhas dos jogos que já experimentou.
 
-## Executar
+## Funcionalidades
 
-Instale o Node.js 24 ou superior com NPM. A versão testada foi a 24.19.0. Abra o terminal na pasta que contém este README e execute:
+- Catálogo com 20 jogos, fichas e destaques que alternam automaticamente.
+- Busca por título, filtros por gênero e presença no diário, ordenação por título ou nota e sorteio entre os resultados.
+- Diário com os status **Quero jogar**, **Jogando** e **Finalizado**.
+- Cadastro, edição e exclusão de registros com notas de 1 a 5 e resenhas de até 800 caracteres.
+- Filtro por status, contagem de registros e média das notas atribuídas.
+- Interface responsiva com navegação por teclado.
+
+## Tecnologias
+
+| Parte | Tecnologias |
+| --- | --- |
+| Interface | HTML, CSS e JavaScript |
+| Comunicação | Fetch API e JSON |
+| Servidor | Node.js e Express |
+| Banco de dados | SQLite, acessado pelo módulo `node:sqlite` |
+| Dependências e testes | npm e `node:test` |
+
+## Instalação e execução
+
+Você precisa do **Node.js 24 ou superior** com npm. Baixe ou clone a branch `AV3` e abra o terminal na pasta que contém o `package.json`.
 
 ```sh
 npm ci
 npm start
 ```
 
-Abra http://127.0.0.1:3000 no navegador. Para encerrar, pressione Ctrl+C. A primeira instalação baixa as dependências. As capas são locais e o servidor cria automaticamente o banco SQLite em `data/gamelog.sqlite`. Se a porta estiver ocupada, configure a variável PORT antes de iniciar.
+Se o PowerShell bloquear o script do npm, use estes comandos.
 
-Cada instalação tem um diário compartilhado por todos os navegadores que acessam aquele servidor local. O diário começa vazio. Os registros da versão anterior permanecem no armazenamento do navegador de origem e precisam ser cadastrados novamente para aparecer neste banco.
-
-## Funcionalidades
-
-- Consultar 20 jogos, navegar pelos destaques e abrir as fichas com artes locais.
-- Buscar por título, filtrar por gênero e presença no diário, ordenar por título ou nota e sortear um jogo entre os resultados.
-- Registrar um jogo como Quero jogar, Jogando ou Finalizado, atribuir nota e escrever resenha.
-- Consultar, editar, filtrar e excluir registros em Meu Diário, com confirmação de exclusão.
-- Acompanhar totais por status e média das notas. Jogos sem nota ficam fora da média.
-
-## Como os dados circulam
-
-1. `index.html` e `diario.html` usam HTML semântico. O CSS em `css/styles.css` adapta a grade e os diálogos à largura da tela.
-2. `js/app.js` trata eventos, valida o formulário e atualiza a interface. `js/catalog.js` contém o catálogo fixo e os status. As fontes das capas estão em `assets/SOURCES.md`.
-3. `js/api.js` usa Fetch e JSON. Uma operação só altera o diário exibido após a confirmação do servidor.
-4. `backend/server.js` inicia o servidor Node. `backend/app.js` configura o Express, os arquivos públicos e o tratamento de erros.
-5. `backend/routes.js` valida os dados e chama `backend/database.js`, que usa o módulo node:sqlite e consultas SQL parametrizadas. A chave primária game_id garante um registro por jogo.
-
-| Método | Rota | Resultado |
-| --- | --- | --- |
-| POST | /api/registros | Cria e retorna o registro (201) |
-| GET | /api/registros | Lista os registros (200) |
-| PUT | /api/registros/:gameId | Substitui os campos do registro e retorna o resultado (200) |
-| DELETE | /api/registros/:gameId | Exclui o registro e responde sem corpo (204) |
-
-Exemplo de corpo do POST:
-
-```json
-{"gameId":"hades","status":"finished","rating":4.5,"review":"Gostei da progressão."}
+```powershell
+npm.cmd ci
+npm.cmd start
 ```
 
-No PUT o identificador vem da URL. Cada registro precisa de pelo menos um campo preenchido. O status aceita want, playing, finished ou vazio. A nota aceita de 1 a 5 com até duas casas ou null. O formulário converte vírgula em ponto. A resenha aceita até 800 caracteres. Erros incluem uma mensagem no campo error. Dados inválidos retornam 400, registros ausentes na edição ou exclusão retornam 404 e criação duplicada retorna 409.
+Abra [http://127.0.0.1:3000](http://127.0.0.1:3000) no navegador. Para encerrar o servidor, pressione **Ctrl+C** no terminal. Se precisar usar outra porta, defina a variável de ambiente `PORT` antes de iniciar.
 
-## Testes e acessibilidade
+## Como usar
 
-Execute `npm test` para testar a API com bancos isolados. Os testes cobrem CRUD, persistência após reabrir o arquivo, duplicidade, registros inexistentes e limites dos campos.
+1. No **Catálogo**, procure um jogo e abra a ficha.
+2. Preencha pelo menos um campo entre status, nota e resenha. A nota pode ter até duas casas decimais, como `4,5`. Clique em **Salvar registro**.
+3. Abra **Meu Diário** para consultar seus jogos, filtrar por status e ver as estatísticas.
+4. Use **Editar registro** para atualizar os dados ou **Excluir** para remover o jogo do diário.
 
-Na avaliação em Chrome, o Lighthouse registrou 100/100 em acessibilidade nas duas páginas. O axe-core também foi executado no catálogo, no diário vazio e preenchido e na ficha aberta, sem violações detectadas nos estados testados. A pontuação automática cobre parte das diretrizes WCAG.
+Na primeira execução, o GameLog cria o banco local em `data/gamelog.sqlite`. Os registros ficam nesse arquivo e permanecem disponíveis depois de fechar o navegador ou reiniciar o servidor.
 
-A verificação por teclado usou Tab, Enter, setas e Esc. Foram testados o CRUD, o retorno do foco ao fechar a ficha e a recuperação após falha no carregamento. A interface usa rótulos associados aos campos, foco visível, diálogos nativos e avisos de erro e sucesso. Foram conferidas larguras de 320, 390 e 1280 px. Na edição com conexão interrompida, o formulário preservou a resenha e permitiu repetir o envio.
+## API
 
-Para repetir a avaliação, abra cada página no Chrome, acesse DevTools > Lighthouse, selecione Acessibilidade e gere o relatório. Teste também os diálogos pelo teclado e use a emulação de celular.
+| Método | Rota | Operação |
+| --- | --- | --- |
+| `GET` | `/api/registros` | Lista os registros |
+| `POST` | `/api/registros` | Cria um registro |
+| `PUT` | `/api/registros/:gameId` | Atualiza um registro |
+| `DELETE` | `/api/registros/:gameId` | Exclui um registro |
 
-## Demonstração em dupla
+## Testes
 
-**Primeira parte (cerca de 7 minutos).** Apresentem o problema, a busca, os filtros e o diário. Mostrem a adaptação ao celular, o foco pelo teclado e uma mensagem de validação. Localizem os elementos semânticos no HTML e uma regra de responsividade no CSS.
+Execute `npm test` (ou `npm.cmd test` no PowerShell) para verificar as operações da API, a persistência dos registros e a validação dos dados.
 
-**Segunda parte (cerca de 7 minutos).** Abram Rede no DevTools e filtrem por Fetch/XHR. Cadastrem Hades como Jogando (POST), abram Meu Diário (GET), mudem para Finalizado com nota 4,5 e resenha (PUT). Recarreguem a página e confiram a média. Excluam o registro (DELETE). Mostrem o JSON e acompanhem uma operação desde o evento em app.js até o SQL, explicando a resposta e a atualização da tela.
+## Créditos
+
+As fontes das capas e imagens estão em [`assets/SOURCES.md`](assets/SOURCES.md).
