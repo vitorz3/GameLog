@@ -23,6 +23,7 @@ export const games = [
 ];
 
 // cada capa tem o mesmo nome do id do jogo e fica salva no projeto.
+// os jogos desta lista so usam a capa vertical
 const portraitOnly = new Set(['minecraft', 'valorant', 'league-of-legends', 'the-legend-of-zelda-breath-of-the-wild']);
 for (const game of games) {
   if (!portraitOnly.has(game.id)) game.panorama = './assets/images/' + game.id + '-wide.jpg';

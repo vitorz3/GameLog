@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
   <head>
+    <!-- configura os metadados e os recursos carregados pelo navegador -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#101112" />
@@ -11,8 +12,10 @@
     <script type="module" src="./js/app.js"></script>
   </head>
   <body>
+    <!-- atalho de teclado para ir direto ao conteudo -->
     <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
+    <!-- cabecalho com o diario marcado como pagina atual -->
     <header class="site-header" id="topo" tabindex="-1">
       <div class="shell header-inner">
         <a class="brand" href="./index.html#inicio" aria-label="GameLog, voltar ao início">
@@ -27,11 +30,13 @@
     </header>
 
     <main id="conteudo">
+      <!-- mostra o carregamento e permite repetir a consulta se a api falhar -->
       <div id="connection" class="shell connection">
         <p id="connection-message" role="status">Carregando diário…</p>
         <button id="retry" class="text-button" type="button" hidden>Tentar novamente</button>
       </div>
       <div id="content" hidden>
+      <!-- exibe as estatisticas e os registros recebidos da api -->
       <section class="diary-section diary-page" aria-labelledby="diary-title">
         <div class="shell">
           <h1 id="diary-title">Meu Diário</h1>
@@ -46,6 +51,7 @@
             <div><h2>Sua coleção <span id="diary-heading-count">(0)</span></h2></div>
             <div class="field diary-filter-field"><label for="diary-filter">Filtrar por status</label><select id="diary-filter"><option value="">Todos os registros</option><option value="want">Quero jogar</option><option value="playing">Jogando</option><option value="finished">Finalizado</option><option value="none">Sem status</option></select></div>
           </div>
+          <!-- o javascript preenche a lista ou mostra a mensagem de vazio -->
           <div id="diary-list" class="diary-list"></div>
           <div id="diary-empty" class="empty-state diary-empty" hidden>
             <span class="empty-icon" aria-hidden="true">◇</span>
@@ -58,6 +64,7 @@
       </div>
     </main>
 
+    <!-- rodape com links do projeto e volta ao topo -->
     <footer class="site-footer">
       <div class="shell footer-inner">
         <div class="footer-identity">
@@ -76,6 +83,7 @@
       </div>
     </footer>
 
+    <!-- ficha reutilizada para editar os dados de cada jogo -->
     <dialog id="game-dialog" class="game-dialog" aria-labelledby="dialog-title">
       <div class="dialog-layout">
         <div id="dialog-cover-slot" class="dialog-cover-slot"></div>
@@ -88,6 +96,7 @@
           <div class="dialog-divider"></div>
           <h3>Seu registro</h3>
           <p class="form-intro">Preencha pelo menos um campo para salvar o registro.</p>
+          <!-- campos lidos e validados pelo javascript antes de enviar a api -->
           <form id="entry-form" novalidate>
             <div class="form-row">
               <div class="field"><label for="entry-status">Status</label><select id="entry-status" name="status"><option value="">Sem status</option><option value="want">Quero jogar</option><option value="playing">Jogando</option><option value="finished">Finalizado</option></select></div>
@@ -101,6 +110,7 @@
         </div>
       </div>
     </dialog>
+    <!-- confirmacao que aparece antes de excluir um registro -->
     <dialog id="confirm-dialog" class="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-description">
       <p class="section-kicker">Meu Diário</p>
       <h2 id="confirm-title">Excluir registro?</h2>
@@ -109,6 +119,7 @@
       <p id="delete-error" class="form-error" role="alert"></p>
       <div class="confirm-actions"><button id="confirm-cancel" class="cancel-button" type="button">Cancelar</button><button id="confirm-delete" class="confirm-delete-button" type="button">Excluir registro</button></div>
     </dialog>
+    <!-- aviso curto de sucesso lido pelo leitor de tela -->
     <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
   </body>
 </html>

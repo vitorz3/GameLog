@@ -1,3 +1,4 @@
+// usa o catalogo fixo e as funcoes que conversam com a api
 import { games, statusLabels } from './catalog.js';
 import { listEntries, createEntry, updateEntry, deleteEntry } from './api.js';
 
@@ -14,10 +15,11 @@ function findGame(id) {
   return null;
 }
 
-// carrega os registros uma vez e guarda o jogo aberto no momento.
+// guarda em memoria os registros da api e o estado das operacoes.
 let entries = {};
 let busy = false;
 
+// busca o diario no servidor e mostra uma opcao de tentar de novo se falhar
 async function loadDiary() {
   const panel = byId('connection');
   const retry = byId('retry');
@@ -26,6 +28,7 @@ async function loadDiary() {
   retry.hidden = true;
   byId('connection-message').textContent = 'Carregando diário…';
   try {
+    // organiza os registros pelo id para achar cada jogo sem percorrer a lista
     const records = await listEntries();
     entries = Object.fromEntries(records.map(entry => [entry.gameId, entry]));
     renderAll();
@@ -37,6 +40,7 @@ async function loadDiary() {
   }
 }
 
+// trava os controles enquanto a api salva ou exclui um registro
 function setBusy(value) {
   busy = value;
   for (const control of document.querySelectorAll('dialog button, dialog input, dialog select, dialog textarea')) {
@@ -45,6 +49,7 @@ function setBusy(value) {
   byId('pending').textContent = value ? 'Salvando…' : '';
   byId('delete-progress').textContent = value ? 'Excluindo…' : '';
 }
+// guarda as janelas e os dados usados para devolver o foco ao fechar
 const dialog = byId('game-dialog');
 const confirmDialog = byId('confirm-dialog');
 const form = byId('entry-form');
@@ -70,6 +75,7 @@ function coverFor(game, compact = false) {
   image.alt = '';
   image.loading = 'lazy';
   image.decoding = 'async';
+  // usa o titulo como alternativa quando a imagem nao carrega
   image.addEventListener('error', function () {
     image.remove();
     cover.append(node('strong', 'cover-title', game.title));
@@ -85,12 +91,14 @@ function normalizeSearch(value) {
 
 // filtra os jogos e recria os cards do catalogo.
 function renderCatalog() {
+  // esta funcao so desenha a tela quando a grade do catalogo existe
   if (!byId('catalog-grid')) return;
   const query = normalizeSearch(byId('game-search').value.trim());
   const genre = byId('genre-filter').value;
   const collection = byId('collection-filter').value;
   const filtered = [];
 
+  // aplica a busca, o genero e a presenca no diario antes de montar os cards
   for (const game of games) {
     const titleMatches = normalizeSearch(game.title).includes(query);
     const genreMatches = genre === '' || game.genre === genre;
@@ -99,6 +107,7 @@ function renderCatalog() {
     if (titleMatches && genreMatches) filtered.push(game);
   }
 
+  // ordena os resultados e desativa o sorteio quando a lista fica vazia
   const sort = byId('sort').value;
   if (sort === 'title') filtered.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
   if (sort === 'rating') filtered.sort((a, b) => (entries[b.id]?.rating || 0) - (entries[a.id]?.rating || 0));
@@ -106,6 +115,7 @@ function renderCatalog() {
   const grid = byId('catalog-grid');
   grid.replaceChildren();
 
+  // monta cada card e liga o botao ao id do jogo
   for (const game of filtered) {
     const card = node('article', 'game-card');
     const button = node('button', 'game-card-button');
@@ -122,6 +132,7 @@ function renderCatalog() {
     const entry = entries[game.id];
     info.append(node('h3', 'game-card-title', game.title));
     info.append(node('span', 'game-genre', game.genre));
+    // so mostra status e nota nos jogos que ja tem registro
     if (entry) {
       const statusClass = entry.status || 'none';
       const statusText = entry.status ? statusLabels[entry.status] : 'No diário';
@@ -144,12 +155,14 @@ function ratingText(rating) {
 // mostra somente os jogos que o usuario registrou no diario.
 function renderDiary() {
   if (!byId('diary-list')) return;
+  // separa os jogos registrados e ordena pelo titulo
   const allEntries = [];
   for (const game of games) {
     if (entries[game.id]) allEntries.push(game);
   }
   allEntries.sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
 
+  // aplica o filtro escolhido, incluindo a opcao sem status
   const statusFilter = byId('diary-filter').value;
   const filtered = [];
   for (const game of allEntries) {
@@ -162,6 +175,7 @@ function renderDiary() {
   const list = byId('diary-list');
   list.replaceChildren();
 
+  // monta a linha com capa, status, nota e resenha
   for (const game of filtered) {
     const entry = entries[game.id];
     const row = node('article', 'diary-item');
@@ -180,6 +194,7 @@ function renderDiary() {
     const reviewText = entry.review || 'Nenhuma resenha escrita.';
     const review = node('p', reviewClass, reviewText);
     body.append(review);
+    // guarda o id nos botoes para editar ou excluir o jogo certo
     const actions = node('div', 'diary-item-actions');
     const edit = node('button', 'edit-button', 'Editar registro');
     edit.type = 'button';
@@ -196,6 +211,7 @@ function renderDiary() {
     list.append(row);
   }
 
+  // mostra uma mensagem diferente para diario vazio e filtro sem resultados
   const empty = byId('diary-empty');
   empty.hidden = filtered.length !== 0;
   if (allEntries.length === 0) {
@@ -228,6 +244,7 @@ function renderStats() {
   let ratingCount = 0;
   let ratingSum = 0;
 
+  // ignora jogos fora do diario e conta apenas notas preenchidas
   for (const game of games) {
     const entry = entries[game.id];
     if (!entry) continue;
@@ -241,6 +258,7 @@ function renderStats() {
     }
   }
 
+  // atualiza os totais e so calcula a media quando existe alguma nota
   byId('stat-want').textContent = wantCount;
   byId('stat-playing').textContent = playingCount;
   byId('stat-finished').textContent = finishedCount;
@@ -297,6 +315,7 @@ function openGame(id, source) {
   if (!game) return;
   selectedGameId = id;
   focusOrigin = { id, source };
+  // usa a arte panoramica quando o jogo tem uma
   const artwork = coverFor(game);
   dialog.classList.toggle('panoramic', Boolean(game.panorama));
   if (game.panorama) artwork.querySelector('img').src = game.panorama;
@@ -305,6 +324,7 @@ function openGame(id, source) {
   byId('dialog-title').textContent = game.title;
   byId('dialog-meta').textContent = `${game.genre}  ·  ${game.platforms}`;
   byId('dialog-description').textContent = game.description;
+  // preenche o formulario com o registro salvo ou com os campos vazios
   const entry = entries[id] || { status: '', rating: null, review: '' };
   byId('entry-status').value = entry.status;
   byId('entry-rating').value = entry.rating === null ? '' : entry.rating.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -341,6 +361,7 @@ async function confirmDelete() {
   } finally {
     setBusy(false);
   }
+  // so tira o registro da tela depois que o servidor confirma
   delete entries[id];
   renderAll();
   confirmDialog.close();
@@ -358,6 +379,7 @@ function parseRating(text) {
 
 // valida o formulario e salva um registro para o jogo aberto.
 async function saveCurrentEntry(event) {
+  // intercepta o envio do formulario para salvar pela api
   event.preventDefault();
   if (!selectedGameId || busy) return;
   hideError();
@@ -375,6 +397,7 @@ async function saveCurrentEntry(event) {
     return showError('Escolha um status, uma nota ou escreva uma resenha antes de salvar.');
   }
 
+  // usa a rota de edicao se o jogo ja estiver no diario; caso contrario, cadastra
   const gameId = selectedGameId;
   const data = { status, rating, review };
   setBusy(true);
@@ -388,6 +411,7 @@ async function saveCurrentEntry(event) {
   } finally {
     setBusy(false);
   }
+  // refaz a tela com o registro devolvido pelo servidor
   renderAll();
   dialog.close();
   showToast('Registro salvo no diário.');
@@ -410,9 +434,11 @@ function populateGenres() {
 // prepara a pagina assim que o modulo termina de carregar.
 if (byId('genre-filter')) populateGenres();
 byId('retry').addEventListener('click', loadDiary);
+// consulta o diario de novo quando o navegador restaura a pagina do cache
 window.addEventListener('pageshow', event => {
   if (event.persisted) loadDiary();
 });
+// impede fechar a janela com esc durante uma operacao
 for (const modal of [dialog, confirmDialog]) {
   modal.addEventListener('cancel', event => {
     if (busy) event.preventDefault();
@@ -433,6 +459,7 @@ if (byId('catalog-search-form')) {
     byId('game-search').focus();
   });
 }
+// usa os cartoes de estatisticas como atalhos para o filtro de status
 const diaryFilter = byId('diary-filter');
 if (diaryFilter) {
   const shortcuts = [];
@@ -452,6 +479,7 @@ if (diaryFilter) {
     });
   }
 
+  // marca o atalho que corresponde ao status escolhido no filtro
   function syncFilters() {
     for (const button of shortcuts) {
       button.setAttribute('aria-pressed', String(button.value === diaryFilter.value));
@@ -480,6 +508,7 @@ dialog.addEventListener('click', (event) => {
 });
 dialog.addEventListener('close', () => {
   selectedGameId = null;
+  // procura o botao equivalente caso o card tenha sido redesenhado
   if (focusOrigin) {
     const id = focusOrigin.id;
     const source = focusOrigin.source;
@@ -503,6 +532,7 @@ byId('delete-entry').addEventListener('click', () => {
 // a segunda janela confirma ou cancela a exclusao do registro.
 byId('confirm-cancel').addEventListener('click', () => confirmDialog.close());
 byId('confirm-delete').addEventListener('click', confirmDelete);
+// devolve o foco para a janela de detalhes ou para o diario
 confirmDialog.addEventListener('close', () => {
   let target;
   if (dialog.open) {
@@ -516,13 +546,14 @@ confirmDialog.addEventListener('close', () => {
   pendingDeleteId = null;
 });
 
-// As estrelas são atalhos. O campo de texto também aceita notas decimais.
+// as estrelas sao atalhos para as notas inteiras. o campo aceita notas decimais.
 const ratingInput = byId('entry-rating');
 const stars = node('div', 'rating-stars');
 stars.setAttribute('role', 'group');
 stars.setAttribute('aria-label', 'Avaliar com estrelas');
 ratingInput.after(stars);
 
+// preenche as estrelas inteiras ate o valor informado
 function paintStars(value) {
   for (const button of stars.children) {
     const filled = Number(button.value) <= value;
@@ -531,10 +562,12 @@ function paintStars(value) {
   }
 }
 
+// sincroniza as estrelas com a nota que esta no campo
 function syncStars() {
   paintStars(parseRating(ratingInput.value.trim()));
 }
 
+// preve a nota ao passar o mouse e preenche o campo ao clicar
 for (let score = 1; score <= 5; score++) {
   const button = node('button', '', '☆');
   button.type = 'button';
@@ -550,6 +583,7 @@ for (let score = 1; score <= 5; score++) {
 stars.addEventListener('pointerleave', syncStars);
 ratingInput.addEventListener('input', syncStars);
 
+// configura o carrossel apenas na pagina de catalogo
 if (byId('feature-open')) {
   const featured = ['red-dead-redemption-2', 'hades', 'elden-ring'];
   let position = 0;
@@ -562,6 +596,7 @@ if (byId('feature-open')) {
 
   let timer;
 
+  // agenda a troca em quatro segundos quando a aba esta visivel e a ficha fechada
   function scheduleRotation() {
     clearTimeout(timer);
     if (document.hidden || dialog.open) return;
@@ -572,6 +607,7 @@ if (byId('feature-open')) {
 
   document.addEventListener('visibilitychange', scheduleRotation);
   dialog.addEventListener('close', scheduleRotation);
+  // prepara as imagens extras e cria um indicador clicavel para cada destaque
   featured.forEach((id, index) => {
     if (index > 0) {
       const image = new Image();
@@ -586,12 +622,14 @@ if (byId('feature-open')) {
     button.addEventListener('click', () => showFeature(index - position));
     pages.append(button);
   });
+  // atualiza a posicao do carrossel e volta ao inicio depois do ultimo jogo
   function showFeature(offset) {
     position = (position + offset + featured.length) % featured.length;
     const game = findGame(featured[position]);
     for (const [index, button] of Array.from(pages.children).entries()) {
       button.setAttribute('aria-current', String(index === position));
     }
+    // troca a arte e reduz o movimento do texto conforme a preferencia do usuario
     if (offset) {
       const direction = Math.sign(offset);
       panel.style.setProperty('--art-offset', direction * 14 + 'px');
@@ -608,17 +646,21 @@ if (byId('feature-open')) {
         easing: 'cubic-bezier(.22, 1, .36, 1)'
       });
     }
+    // mostra os dados do jogo e atualiza o destino do botao da ficha
     byId('feature-title').textContent = game.title;
     byId('feature-genre').textContent = 'Em destaque · ' + game.genre;
     byId('feature-open').dataset.openGame = game.id;
     byId('feature-open').setAttribute('aria-label', 'Ver jogo: ' + game.title);
     scheduleRotation();
   }
+  // liga as setas e inicia o carrossel no primeiro destaque
   byId('previous').addEventListener('click', () => showFeature(-1));
   byId('next').addEventListener('click', () => showFeature(1));
   showFeature(0);
+  // atualiza os resultados quando mudam o filtro ou a ordenacao
   byId('collection-filter').addEventListener('change', renderCatalog);
   byId('sort').addEventListener('change', renderCatalog);
+  // sorteia um jogo entre os cards que passaram pelos filtros
   byId('random-game').addEventListener('click', () => {
     const cards = byId('catalog-grid').querySelectorAll('button');
     const card = cards[Math.floor(Math.random() * cards.length)];
